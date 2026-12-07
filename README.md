@@ -144,6 +144,23 @@ vivado -version     # Vivado v2021.1 (64-bit)
 vitis -version      # Vitis v2021.1 (64-bit)
 ```
 
+**Pustaka GTK untuk GUI Vivado (wajib di WSL).** Ubuntu 18.04 di WSL tidak membawa GTK. Tanpanya, Vivado membeku saat **Open Block Design**: tab Address Editor memakai JavaFX, JavaFX butuh GTK, lalu muncul dialog *This feature is currently unsupported on 'Ubuntu'* dan tampilan berhenti merespons. Hasil praktik: setelah paket ini dipasang, block design terbuka normal lewat WSLg, tanpa VcXsrv.
+
+```bash
+sudo apt install -y libgtk-3-0 libgtk2.0-0 libcanberra-gtk3-module libxtst6
+```
+
+Menjalankan Vivado GUI di WSL (dari folder home, bukan `/mnt/c`):
+
+```bash
+cd ~
+source /opt/Xilinx/Vivado/2021.1/settings64.sh
+export _JAVA_OPTIONS="-Dprism.order=sw"
+vivado ~/antsdr/hdl/projects/antsdre200/antsdre200.xpr > ~/vivado.out 2>&1 &
+```
+
+`-Dprism.order=sw` membuat JavaFX menggambar tanpa OpenGL, karena WSLg hanya menyediakan OpenGL 1.4 (pesan `Prism-ES2 Error : GL_VERSION = 1.4`). Tutup Vivado lewat **File → Exit**.
+
 #### B3. Instal PetaLinux 2022.1
 
 Buka terminal WSL baru (tanpa environment Vivado):
@@ -698,6 +715,7 @@ Masalah yang benar-benar muncul selama praktik, berurutan sesuai tahap.
 | `apt install iiod` tidak ditemukan | `apt update` belum berjalan | Jalankan `apt update` dulu |
 | Audio FM putus-putus | Data IQ terlalu besar untuk port 100 Mbps | 1,2 MS/s, buffer besar, sambung langsung 1 Gbps |
 | `Unable to create context` di GNU Radio | URI salah | Sesuaikan URI dengan sambungan |
+| Vivado beku setelah Open Block Design, muncul "This feature is currently unsupported on 'Ubuntu'" | GTK tidak ada di Ubuntu WSL, JavaFX (Address Editor) gagal menyala | `sudo apt install -y libgtk-3-0 libgtk2.0-0 libcanberra-gtk3-module libxtst6` (Bagian B2), lalu buka ulang Vivado |
 
 Kalau antSDR tidak bisa dihubungi sama sekali, buka PuTTY (COM, 115200). Log boot dan `ip addr show eth0` hampir selalu menunjukkan penyebabnya.
 
@@ -834,6 +852,23 @@ source /opt/Xilinx/Vivado/2021.1/settings64.sh
 vivado -version     # Vivado v2021.1 (64-bit)
 vitis -version      # Vitis v2021.1 (64-bit)
 ```
+
+**GTK libraries for the Vivado GUI (required on WSL).** Ubuntu 18.04 on WSL ships without GTK. Without it, Vivado freezes on **Open Block Design**: the Address Editor tab uses JavaFX, JavaFX needs GTK, a *This feature is currently unsupported on 'Ubuntu'* dialog appears and the window stops responding. In practice, once these packages were installed the block design opened normally through WSLg, no VcXsrv needed.
+
+```bash
+sudo apt install -y libgtk-3-0 libgtk2.0-0 libcanberra-gtk3-module libxtst6
+```
+
+Starting the Vivado GUI on WSL (from the home folder, not `/mnt/c`):
+
+```bash
+cd ~
+source /opt/Xilinx/Vivado/2021.1/settings64.sh
+export _JAVA_OPTIONS="-Dprism.order=sw"
+vivado ~/antsdr/hdl/projects/antsdre200/antsdre200.xpr > ~/vivado.out 2>&1 &
+```
+
+`-Dprism.order=sw` makes JavaFX draw without OpenGL, because WSLg only provides OpenGL 1.4 (message `Prism-ES2 Error : GL_VERSION = 1.4`). Close Vivado with **File → Exit**.
 
 #### B3. Install PetaLinux 2022.1
 
@@ -1346,6 +1381,7 @@ Problems that actually came up during the build, in order of stage.
 | `apt install iiod` not found | `apt update` has not run | Run `apt update` first |
 | Choppy FM audio | IQ data too large for a 100 Mbps port | 1.2 MS/s, large buffer, direct 1 Gbps link |
 | `Unable to create context` in GNU Radio | Wrong URI | Match the URI to the connection |
+| Vivado freezes after Open Block Design with "This feature is currently unsupported on 'Ubuntu'" | No GTK on Ubuntu WSL, so JavaFX (Address Editor) fails to start | `sudo apt install -y libgtk-3-0 libgtk2.0-0 libcanberra-gtk3-module libxtst6` (Part B2), then reopen Vivado |
 
 If the antSDR cannot be reached at all, open PuTTY (COM, 115200). The boot log and `ip addr show eth0` almost always show the cause.
 
